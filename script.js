@@ -5,6 +5,71 @@ window.addEventListener('scroll', () => {
   nav.classList.toggle('naWinScroll', window.scrollY > 0);
 });
 
+/* Scroll reveal + skill bar animations */
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function initScrollReveal() {
+  const revealSelectors = [
+    'section > h1',
+    '.about-container p',
+    '.social-links',
+    '.timeline-item',
+    '.skill-article',
+    '.achievement-card',
+    '.project-card',
+    '.activity-card',
+    '#Contact form',
+  ];
+
+  const revealElements = document.querySelectorAll(revealSelectors.join(', '));
+  if (!revealElements.length) return;
+
+  revealElements.forEach((el, index) => {
+    el.classList.add('reveal-on-scroll');
+    el.style.transitionDelay = `${(index % 6) * 0.08}s`;
+  });
+
+  document.querySelectorAll('.skill-article').forEach((article) => {
+    const fill = article.querySelector('.skill-bar-fill');
+    if (!fill) return;
+
+    const inlineWidth = fill.style.width;
+    if (inlineWidth) {
+      fill.style.setProperty('--skill-level', inlineWidth);
+    }
+  });
+
+  if (prefersReducedMotion) {
+    revealElements.forEach((el) => {
+      el.classList.add('is-visible');
+      el.closest('.skill-article')?.classList.add('is-visible');
+    });
+    document.querySelectorAll('.skill-article').forEach((article) => article.classList.add('is-visible'));
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+
+        entry.target.classList.add('is-visible');
+
+        if (entry.target.classList.contains('skill-article')) {
+          entry.target.classList.add('is-visible');
+        }
+
+        observer.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.15, rootMargin: '0px 0px -8% 0px' }
+  );
+
+  revealElements.forEach((el) => observer.observe(el));
+}
+
+initScrollReveal();
+
 /* Certificate modal */
 const certModal = document.getElementById('cert-modal');
 const certModalTitle = document.getElementById('cert-modal-title');
